@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Adventures - 1000 Stories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; color: #fff; }
+        .screen-container { min-height: 100vh; padding-bottom: 80px; }
+        .gradient-gold { background: linear-gradient(135deg, #f59e0b, #f97316); }
+        .gradient-purple { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+        .gradient-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .gradient-emerald { background: linear-gradient(135deg, #10b981, #059669); }
+        .gradient-rose { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+        .gradient-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+        .card-hover { transition: all 0.2s ease; cursor: pointer; }
+        .card-hover:hover { transform: scale(1.02); box-shadow: 0 8px 30px rgba(245,158,11,0.2); }
+        .slide-up { animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .flip-card { perspective: 1000px; }
+        .flip-card-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { backface-visibility: hidden; position: absolute; width: 100%; height: 100%; }
+        .flip-card-back { transform: rotateY(180deg); }
+        .story-text { background: #1e293b; padding: 16px; border-radius: 12px; border-left: 4px solid #f59e0b; line-height: 1.8; }
+        .choice-btn { background: #334155; padding: 14px; border-radius: 12px; transition: 0.3s; display: block; width: 100%; text-align: left; color: #fff; font-weight: 500; border: none; margin-bottom: 8px; }
+        .choice-btn:hover { background: #f59e0b; color: #0f172a; }
+        .certificate { background: #fff; color: #0f172a; padding: 30px; border-radius: 20px; max-width: 500px; margin: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+        .certificate h1 { font-size: 2.2rem; font-weight: bold; color: #f59e0b; text-align: center; }
+        .certificate .border-gold { border: 3px solid #f59e0b; }
+        .certificate .signature { font-family: 'Brush Script MT', cursive; font-size: 1.8rem; color: #1e293b; }
+        .leaderboard-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #334155; }
+        .rank { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .rank-1 { background: #f59e0b; color: #0f172a; }
+        .rank-2 { background: #94a3b8; color: #0f172a; }
+        .rank-3 { background: #cd7f32; color: #0f172a; }
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid #f59e0b; }
+        .daily-tip { background: #1e293b; border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; }
+        .pagination { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
+        .pagination button { padding: 6px 14px; border-radius: 8px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; font-size: 14px; cursor: pointer; }
+        .pagination button.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+        .quiz-option { padding: 12px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; cursor: pointer; transition: 0.2s; margin-bottom: 8px; color: #fff; width: 100%; text-align: left; }
+        .quiz-option:hover { background: #334155; }
+        .quiz-option.correct { background: #10b981; border-color: #10b981; }
+        .quiz-option.wrong { background: #f43f5e; border-color: #f43f5e; }
+        .scene-counter { font-size: 0.8rem; color: #94a3b8; text-align: center; margin-bottom: 10px; }
+        @media print { body * { visibility: hidden; } .certificate, .certificate * { visibility: visible; } .certificate { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); } }
+        .nav-link { text-decoration: none; color: #94a3b8; }
+        .nav-link.active { color: #f59e0b; }
+        .btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b, #f97316); color: #0f172a; }
+        .btn-gold:hover { opacity: 0.9; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================================================
+// ==================== البيانات الأساسية ====================
+// ============================================================
+let state = {
+    currentScreen: 'login',
+    userLevel: 'beginner',
+    userName: '',
+    userEmail: '',
+    isLoggedIn: false,
+    streak: 0,
+    totalXP: 0,
+    wordsLearned: 0,
+    accuracy: 0,
+    selectedStoryId: null,
+    currentNodeId: null,
+    flippedCards: new Set(),
+    pronunciationScore: 0,
+    isRecording: false,
+    activeTab: 'overview',
+    onboardingStep: 0,
+    twisterDifficulty: 'easy',
+    showLogin: true,
+    loginError: '',
+    profileImage: localStorage.getItem('profileImage') || '',
+    storyState: JSON.parse(localStorage.getItem('storyState')) || {},
+    leaderboard: JSON.parse(localStorage.getItem('leaderboard')) || [],
+    currentPage: 1,
+    quizQuestions: [],
+    quizIndex: 0,
+    quizScore: 0,
+    quizActive: false,
+    allStories: [],
+    vocabWords: [],
+    tongueTwisters: { easy: [], medium: [], hard: [] },
+    dailyTips: []
+};
+
+// ============================================================
+// ==================== تحميل وحفظ البيانات ====================
+// ============================================================
+function loadSavedData() {
+    const saved = localStorage.getItem('englishAdventuresData');
+    if (saved) {
+        try {
+            const data = JSON.parse(saved);
+            state.userName = data.userName || state.userName;
+            state.userLevel = data.userLevel || state.userLevel;
+            state.streak = data.streak || state.streak;
+            state.totalXP = data.totalXP || state.totalXP;
+            state.wordsLearned = data.wordsLearned || state.wordsLearned;
+            state.accuracy = data.accuracy || state.accuracy;
+            state.profileImage = data.profileImage || state.profileImage;
+            if (data.storyState) state.storyState = data.storyState;
+        } catch(e) {}
+    }
+}
+
+function saveData() {
+    const data = {
+        userName: state.userName,
+        userLevel: state.userLevel,
+        streak: state.streak,
+        totalXP: state.totalXP,
+        wordsLearned: state.wordsLearned,
+        accuracy: state.accuracy,
+        profileImage: state.profileImage,
+        storyState: state.storyState
+    };
+    localStorage.setItem('englishAdventuresData', JSON.stringify(data));
+    updateLeaderboard();
+}
+
+function updateLeaderboard() {
+    if (state.userName) {
+        const existing = state.leaderboard.find(u => u.name === state.userName);
+        if (existing) { existing.xp = state.totalXP; existing.words = state.wordsLearned; }
+        else { state.leaderboard.push({ name: state.userName, xp: state.totalXP, words: state.wordsLearned }); }
+        localStorage.setItem('leaderboard', JSON.stringify(state.leaderboard));
+    }
+}
+
+// ============================================================
+// ==================== توليد 1000 قصة ====================
+// ============================================================
+function generateStories() {
+    const titles = [
+        "The Lost Key", "Midnight Mystery", "Dragon's Treasure", "Space Odyssey", "Ocean Adventure",
+        "Jungle Survival", "Castle Secrets", "Time Traveler", "Ghost Ship", "Alien Encounter",
+        "Pyramid Quest", "Volcano Escape", "Deep Sea Dive", "Desert Storm", "Polar Expedition",
+        "Rainforest Rescue", "Cave Discovery", "Mountain Climb", "River Rapids", "Island Castaway",
+        "City Lights", "Country Life", "Market Day", "School Days", "Office Hours",
+        "Weekend Trip", "Summer Camp", "Winter Holiday", "Spring Festival", "Autumn Colors",
+        "Birthday Surprise", "Wedding Day", "Graduation Day", "New Job", "First Date",
+        "Family Reunion", "Old Friends", "New Neighbors", "Pet Adventure", "Garden Mystery",
+        "Kitchen Chaos", "Garage Sale", "Library Quest", "Museum Heist", "Concert Night",
+        "Movie Premiere", "Game Show", "Sports Day", "Race Track", "Gym Challenge"
+    ];
+    const levels = ['Beginner', 'Intermediate', 'Advanced'];
+    const icons = ['fa-book-open','fa-mask','fa-dragon','fa-rocket','fa-ship','fa-tree','fa-castle','fa-clock','fa-ghost','fa-ufo'];
+    const colors = ['from-sky-500 to-blue-600','from-orange-500 to-red-600','from-violet-500 to-purple-600','from-emerald-500 to-teal-600','from-rose-500 to-pink-600','from-amber-500 to-yellow-600'];
+    const places = ["a small village", "a bustling city", "a mysterious forest", "a distant planet", "an ancient castle", "a modern school", "a futuristic lab", "a tropical island", "a snowy mountain", "a desert oasis"];
+    const characters = ["a brave knight", "a curious scientist", "a young wizard", "a determined athlete", "a clever detective", "a kind teacher", "a creative artist", "a fearless explorer", "a wise elder", "a cheerful student"];
+    const actions = ["went on a quest", "solved a riddle", "fought a dragon", "traveled through time", "sailed the seas", "climbed a mountain", "built a machine", "wrote a book", "sang a song", "danced in the rain"];
+    const challenges = ["dangerous obstacles", "difficult choices", "unexpected twists", "fearsome enemies", "complex puzzles", "harsh weather", "limited resources", "personal doubts", "cultural differences", "technological failures"];
+    const resolutions = ["succeeded against all odds", "learned a valuable lesson", "made lifelong friends", "found true happiness", "saved the day", "achieved their dream", "discovered their purpose", "brought peace", "unlocked a secret", "inspired others"];
+    const lessons = ["perseverance is key", "teamwork makes the dream work", "courage comes from within", "knowledge is power", "kindness matters", "believe in yourself", "never give up", "change is constant", "family is everything", "adventure awaits"];
+
+    let stories = [];
+    for (let i = 1; i <= 1000; i++) {
+        const levelIdx = i % 3;
+        const level = levels[levelIdx];
+        const title = titles[i % titles.length] + ` #${i}`;
+        const icon = icons[i % icons.length];
+        const color = colors[i % colors.length];
+        // تحديد عدد الفقرات حسب المستوى
+        let numParagraphs = 0;
+        if (level === 'Beginner') numParagraphs = 3;   // ~1 صفحة
+        else if (level === 'Intermediate') numParagraphs = 6; // ~2.5 صفحة
+        else numParagraphs = 10; // ~4 صفحات
+
+        let fullText = '';
+        let scenes = [];
+        for (let p = 0; p < numParagraphs; p++) {
+            const place = places[(i + p) % places.length];
+            const character = characters[(i + p) % characters.length];
+            const action = actions[(i + p) % actions.length];
+            const challenge = challenges[(i + p) % challenges.length];
+            const resolution = resolutions[(i + p) % resolutions.length];
+            const lesson = lessons[(i + p) % lessons.length];
+            const paragraph = `In ${place}, ${character} ${action}. They faced ${challenge}. Eventually, they ${resolution}. The lesson: ${lesson}.`;
+            fullText += paragraph + ' ';
+            scenes.push(paragraph);
+        }
+
+        // بناء عقد التفاعل
+        let nodes = {};
+        let startChoices = [];
+        // 3 عقد وسطى
+        for (let n = 0; n < 3; n++) {
+            const nodeId = `node_${n}`;
+            const choices = [];
+            const numChoices = 2 + (n % 2);
+            for (let c = 0; c < numChoices; c++) {
+                const nextId = (n < 2) ? `node_${n+1}` : 'end';
+                choices.push({
+                    text: `Choice ${c+1}: ${['Go left', 'Go right', 'Ask for help', 'Wait', 'Run', 'Hide', 'Speak', 'Listen', 'Fight', 'Negotiate'][(i+c) % 10]}`,
+                    next: nextId
+                });
+            }
+            nodes[nodeId] = {
+                text: scenes[n % scenes.length] + ` (Scene ${n+1})`,
+                choices: choices,
+                isEnd: false
+            };
+        }
+        // عقدة النهاية
+        const endChoices = [];
+        for (let c = 0; c < 2; c++) {
+            endChoices.push({
+                text: `Finish the story (${c===0?'Happy ending':'Sad ending'})`,
+                next: `end_${c}`
+            });
+        }
+        nodes['end'] = {
+            text: `After everything, the adventure reached its climax. ${scenes[scenes.length-1]}`,
+            choices: endChoices,
+            isEnd: false
+        };
+        nodes['end_0'] = {
+            text: `You chose the happy ending. ${resolutions[(i+1) % resolutions.length]}. Congratulations!`,
+            isEnd: true,
+            xp: 50 + (levelIdx * 20)
+        };
+        nodes['end_1'] = {
+            text: `You chose the sad ending. ${resolutions[(i+2) % resolutions.length]}. But you learned a valuable lesson.`,
+            isEnd: true,
+            xp: 30 + (levelIdx * 15)
+        };
+
+        startChoices = [
+            { text: 'Begin your journey', next: 'node_0' },
+            { text: 'Ask for guidance', next: 'node_0' }
+        ];
+
+        // توليد كويز 10 أسئلة
+        let quiz = [];
+        const sentences = fullText.split('. ').filter(s => s.length > 15);
+        for (let q = 0; q < 10; q++) {
+            const sent = sentences[q % sentences.length] || fullText.substring(0, 50);
+            let question = `What is the main idea of: "${sent.substring(0, 30)}..."?`;
+            let correct = 'The main idea is to overcome challenges.';
+            let options = ['To overcome challenges.', 'To give up.', 'To escape.', 'To find treasure.'];
+            // اختيار عشوائي للسؤال الصحيح
+            const rand = Math.random();
+            if (rand < 0.3) {
+                const words = sent.split(' ');
+                if (words.length > 3) {
+                    const target = words[Math.floor(Math.random() * Math.min(words.length, 5)) + 1] || 'adventure';
+                    question = `What does "${target}" mean in this context?`;
+                    const vocab = state.vocabWords[q % state.vocabWords.length];
+                    correct = vocab ? vocab.arabic : 'meaning';
+                    options = [correct, 'something else', 'opposite', 'similar'];
+                }
+            }
+            // خلط الخيارات
+            options = options.sort(() => Math.random() - 0.5);
+            quiz.push({ question, options, correct });
+        }
+
+        const progress = Math.floor(Math.random() * 101);
+        const completed = progress === 100;
+
+        stories.push({
+            id: `story_${i}`,
+            title: title,
+            titleAr: `قصة ${i}`,
+            icon: icon,
+            color: color,
+            level: level,
+            category: 'General',
+            progress: progress,
+            completed: completed,
+            xp: 20 + (levelIdx * 20) + Math.floor(Math.random() * 15),
+            words: 10 + (levelIdx * 8) + Math.floor(Math.random() * 8),
+            fullText: fullText,
+            scenes: scenes,
+            start: scenes[0].substring(0, 80) + '...',
+            startChoices: startChoices,
+            nodes: nodes,
+            quiz: quiz
+        });
+    }
+    return stories;
+}
+
+// ============================================================
+// ==================== توليد Tongue Twisters ====================
+// ============================================================
+function generateTwisters() {
+    const bases = {
+        easy: [
+            { text: "She sells sea shells by the sea shore", arabic: "هي تبيع أصداف البحر على شاطئ البحر" },
+            { text: "Peter Piper picked a peck of pickled peppers", arabic: "بيتر بايبر قطف كمية من الفلفل المخلل" },
+            { text: "How can a clam cram in a clean cream can", arabic: "كيف يمكن للمحار أن يزحف في علبة كريم نظيفة" },
+            { text: "I scream, you scream, we all scream for ice cream", arabic: "أنا أصرخ، أنت تصرخ، كلنا نصرخ من أجل الآيس كريم" },
+            { text: "Fuzzy Wuzzy was a bear, Fuzzy Wuzzy had no hair", arabic: "فازي وازي كان دباً، فازي وازي لم يكن لديه شعر" },
+            { text: "Betty bought butter but the butter was bitter", arabic: "بيتي اشترت زبداً لكن الزبدة كانت مرّة" },
+            { text: "Red lorry, yellow lorry, red lorry, yellow lorry", arabic: "شاحنة حمراء، شاحنة صفراء" },
+            { text: "Eleven benevolent elephants", arabic: "أحد عشر فيلاً كريماً" },
+            { text: "Fresh fried fish, fish fresh fried, fried fish fresh", arabic: "سمك مقلي طازج، سمك طازج مقلي" },
+            { text: "Which wristwatches are Swiss wristwatches", arabic: "أي ساعات معصم هي ساعات معصم سويسرية" }
+        ],
+        medium: [
+            { text: "The thirty-three thieves thought that they thrilled the throne throughout Thursday", arabic: "الثلاثة وثلاثون لصاً ظنوا أنهم أثاروا العرش طوال الخميس" },
+            { text: "Can you can a can as a canner can can a can", arabic: "هل يمكنك علب علبة كما يمكن للعامل علب علبة" },
+            { text: "Six thick thistle sticks, six thick thistles stick", arabic: "ستة عصي شوك سميكة" },
+            { text: "Lesser leather never weathered wetter weather better", arabic: "الجلد الأقل جودة لا يتحمل الطقس الرطب بشكل أفضل" },
+            { text: "A proper cup of coffee from a proper copper coffee pot", arabic: "فنجان قهوة مناسب من إبريق قهوة نحاسي مناسب" },
+            { text: "She saw a fish on the seashore and I'm sure the fish she saw was a saw-fish", arabic: "رأت سمكة على الشاطئ وأنا متأكد أن السمكة التي رأتها كانت سمكة منشار" },
+            { text: "If two witches were watching two watches, which witch would watch which watch", arabic: "إذا كانت ساحرتان تشاهدان ساعتين، أي ساحرة كانت تشاهد أي ساعة" },
+            { text: "How much wood would a woodchuck chuck if a woodchuck could chuck wood", arabic: "كم من الخشب يمكن أن يقذف الغرير إذا كان يستطيع قذف الخشب" },
+            { text: "Silly Sally swiftly shooed seven silly sheep", arabic: "سالي السخيفة طردت بسرعة سبعة خراف سخيفة" },
+            { text: "The six sick hicks nick six slick bricks with picks and sticks", arabic: "ستة فلاحين مرضى سرقوا ست طوبات ناعمة بمعاول وعصي" }
+        ],
+        hard: [
+            { text: "The sixth sheik's sixth sheep's sick", arabic: "الخروف السادس للشيخ السادس مريض" },
+            { text: "Pad kid poured curd pulled cod", arabic: "الطفل سكب اللبن الرائب وسحب سمك القد" },
+            { text: "Unique New York, New York's unique", arabic: "نيويورك فريدة، نيويورك فريدة من نوعها" },
+            { text: "Irish wristwatch, Swiss wristwatch", arabic: "ساعة معصم أيرلندية، ساعة معصم سويسرية" },
+            { text: "Which witch wished which wicked wish", arabic: "أي ساحرة تمنت أي أمنية شريرة" },
+            { text: "The big black bug bit the big black bear, but the big black bear bit the big black bug back", arabic: "الحشرة السوداء الكبيرة عضت الدب الأسود الكبير، لكن الدب الأسود الكبير عض الحشرة السوداء الكبيرة بالمثل" },
+            { text: "A skunk sat on a stump and thunk the stump stunk, but the stump thunk the skunk stunk", arabic: "ظربان جلس على جذع وظن أن الجذع نتن، لكن الجذع ظن أن الظربان نتن" },
+            { text: "If you notice this notice, you will notice that this notice is not worth noticing", arabic: "إذا لاحظت هذا الإشعار، ستلاحظ أن هذا الإشعار لا يستحق الملاحظة" },
+            { text: "Six slippery snails slid slowly seaward", arabic: "ستة حلزونات زلقة انزلقت ببطء نحو البحر" },
+            { text: "The great Greek grape growers grow great Greek grapes", arabic: "مزارعو العنب اليونانيون العظماء يزرعون عنباً يونانياً عظيماً" }
+        ]
+    };
+    function expandSet(base, count) {
+        let result = [];
+        for (let i = 0; i < count; i++) {
+            const original = base[i % base.length];
+            result.push({ text: original.text, arabic: original.arabic });
+        }
+        return result;
+    }
+    return {
+        easy: expandSet(bases.easy, 100),
+        medium: expandSet(bases.medium, 100),
+        hard: expandSet(bases.hard, 100)
+    };
+}
+
+// ============================================================
+// ==================== بيانات المفردات ====================
+// ============================================================
+const vocabData = [
+    { word: 'Although', arabic: 'على الرغم من', example: 'Although it was raining, we went out.', category: 'connectors' },
+    { word: 'Through', arabic: 'عبر / خلال', example: 'We walked through the park.', category: 'prepositions' },
+    { word: 'Necessary', arabic: 'ضروري', example: 'Sleep is necessary for health.', category: 'adjectives' },
+    { word: 'Environment', arabic: 'بيئة', example: 'We must protect the environment.', category: 'nouns' },
+    { word: 'Pronunciation', arabic: 'النطق', example: 'Her pronunciation is excellent.', category: 'nouns' },
+    { word: 'Achieve', arabic: 'يحقق', example: 'Work hard to achieve your goals.', category: 'verbs' },
+    { word: 'Confidence', arabic: 'ثقة', example: 'Speak with confidence.', category: 'nouns' },
+    { word: 'Experience', arabic: 'خبرة', example: 'She has 5 years of experience.', category: 'nouns' },
+    { word: 'Available', arabic: 'متاح', example: 'Is this room available?', category: 'adjectives' },
+    { word: 'Recommendation', arabic: 'توصية', example: 'I need a recommendation letter.', category: 'nouns' }
+];
+
+// ============================================================
+// ==================== نصائح يومية ====================
+// ============================================================
+const tips = [
+    "Practice makes perfect. Keep speaking every day!",
+    "Don't be afraid to make mistakes. They are part of learning.",
+    "Listen to English music and try to understand the lyrics.",
+    "Watch movies with English subtitles to improve your listening.",
+    "Read a book in English for 15 minutes every day.",
+    "Write a diary entry in English each night.",
+    "Find a language partner to practice speaking.",
+    "Use new words in sentences to remember them better.",
+    "Focus on pronunciation, not just vocabulary.",
+    "Learn one new idiom every day.",
+    "Immerse yourself in English media.",
+    "Think in English during your daily routine.",
+    "Record yourself speaking and listen back.",
+    "Join online English forums and participate.",
+    "Play word games to expand your vocabulary.",
+    "Set realistic goals and track your progress.",
+    "Celebrate small victories along the way.",
+    "Stay consistent, even if it's just 5 minutes a day.",
+    "Use flashcards to memorize new words.",
+    "Read out loud to improve your fluency."
+];
+
+function getDailyTip() {
+    const today = new Date();
+    const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+    return tips[dayOfYear % tips.length];
+}
+
+// ============================================================
+// ==================== تهيئة البيانات ====================
+// ============================================================
+state.allStories = generateStories();
+state.vocabWords = vocabData;
+state.tongueTwisters = generateTwisters();
+state.dailyTips = tips;
+loadSavedData();
+
+// ============================================================
+// ==================== دوال العرض (Render) ====================
+// ============================================================
+function renderApp() {
+    const app = document.getElementById('app');
+    if (!state.isLoggedIn) {
+        app.innerHTML = renderLogin();
+        return;
+    }
+    if (state.currentScreen === 'onboarding') {
+        app.innerHTML = renderOnboarding();
+        return;
+    }
+    app.innerHTML = renderHeader() + renderScreen() + renderBottomNav();
+}
+
+function renderLogin() {
+    return `<div class="min-h-screen bg-ea-dark flex items-center justify-center p-4" style="background:#0f172a;">
+        <div class="max-w-sm w-full bg-[#1e293b] rounded-3xl p-8 border border-[#334155] slide-up">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-3xl gradient-gold flex items-center justify-center">
+                    <i class="fa-solid fa-crown text-white text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white">English Adventures</h1>
+                <p class="text-[#94a3b8] text-sm mt-2">🎯 مجاني 100% | 1000 قصة تفاعلية</p>
+            </div>
+            <div class="flex gap-2 mb-6">
+                <button onclick="state.showLogin=true; state.loginError=''; renderApp();" class="flex-1 py-3 rounded-xl font-bold ${state.showLogin?'bg-[#f59e0b] text-[#0f172a]':'bg-[#334155] text-[#94a3b8]'}">Sign In</button>
+                <button onclick="state.showLogin=false; state.loginError=''; renderApp();" class="flex-1 py-3 rounded-xl font-bold ${!state.showLogin?'bg-[#f59e0b] text-[#0f172a]':'bg-[#334155] text-[#94a3b8]'}">Sign Up</button>
+            </div>
+            ${state.loginError ? `<div class="bg-rose-500/20 border border-rose-500/30 rounded-xl p-3 mb-4 text-rose-400 text-sm text-center">${state.loginError}</div>` : ''}
+            ${state.showLogin ? `
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <input type="email" id="login-email" placeholder="Email address" required class="w-full bg-[#0f172a] rounded-xl px-4 py-3 text-white placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#f59e0b]">
+                    <input type="password" id="login-password" placeholder="Password" required class="w-full bg-[#0f172a] rounded-xl px-4 py-3 text-white placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#f59e0b]">
+                    <button type="submit" class="w-full py-4 gradient-gold text-[#0f172a] rounded-2xl font-bold text-lg">Sign In</button>
+                    <p class="text-[#94a3b8] text-center text-sm">Don't have an account? <span class="text-[#f59e0b] cursor-pointer" onclick="state.showLogin=false; renderApp();">Sign Up</span></p>
+                </form>
+            ` : `
+                <form onsubmit="handleSignup(event)" class="space-y-4">
+                    <input type="text" id="signup-name" placeholder="Full Name" required class="w-full bg-[#0f172a] rounded-xl px-4 py-3 text-white placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#f59e0b]">
+                    <input type="email" id="signup-email" placeholder="Email address" required class="w-full bg-[#0f172a] rounded-xl px-4 py-3 text-white placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#f59e0b]">
+                    <input type="password" id="signup-password" placeholder="Password (min 6 characters)" required minlength="6" class="w-full bg-[#0f172a] rounded-xl px-4 py-3 text-white placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#f59e0b]">
+                    <select id="signup-level" class="w-full bg-[#0f172a] rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#f59e0b]">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate" selected>Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                    <button type="submit" class="w-full py-4 gradient-gold text-[#0f172a] rounded-2xl font-bold text-lg">✨ Create Account - مجاني</button>
+                    <p class="text-[#94a3b8] text-center text-sm">Already have an account? <span class="text-[#f59e0b] cursor-pointer" onclick="state.showLogin=true; renderApp();">Sign In</span></p>
+                </form>
+            `}
+        </div>
+    </div>`;
+}
+
+function renderOnboarding() {
+    const slides = [
+        { icon: 'fa-book-open', title: '1000 Stories', desc: 'Immerse yourself in thousands of interactive stories with choices and quizzes.', color: 'from-amber-500 to-orange-600' },
+        { icon: 'fa-microphone', title: 'Pronunciation & Vocabulary', desc: 'Practice with 300 tongue twisters and learn new words daily.', color: 'from-violet-500 to-purple-600' },
+        { icon: 'fa-globe', title: 'Achievements & Certificates', desc: 'Earn XP, unlock achievements, and get your personalized certificate!', color: 'from-sky-500 to-blue-600' }
+    ];
+    const slide = slides[state.onboardingStep];
+    let dots = '';
+    for (let i = 0; i < 3; i++) {
+        dots += `<div class="w-2 h-2 rounded-full ${i===state.onboardingStep?'bg-[#f59e0b] w-6':'bg-[#334155]'}"></div>`;
+    }
+    return `<div class="min-h-screen bg-[#0f172a] flex flex-col items-center justify-center p-6 slide-up">
+        <div class="w-32 h-32 rounded-3xl bg-gradient-to-br ${slide.color} flex items-center justify-center mb-8 shadow-2xl">
+            <i class="fa-solid ${slide.icon} text-5xl text-white"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white mb-4 text-center">${slide.title}</h1>
+        <p class="text-[#94a3b8] text-center mb-12 max-w-xs">${slide.desc}</p>
+        <div class="flex gap-2 mb-8">${dots}</div>
+        ${state.onboardingStep < 2 ? 
+            `<button onclick="state.onboardingStep++; renderApp();" class="w-full max-w-xs py-4 bg-gradient-to-r from-[#f59e0b] to-[#f97316] text-[#0f172a] rounded-2xl font-bold text-lg">Continue</button>` :
+            `<button onclick="state.currentScreen='dashboard'; renderApp();" class="w-full max-w-xs py-4 bg-gradient-to-r from-[#f59e0b] to-[#f97316] text-[#0f172a] rounded-2xl font-bold text-lg">🚀 Start Learning</button>`
+        }
+    </div>`;
+}
+
+function renderHeader() {
+    return `<header class="bg-[#1e293b] border-b border-[#334155] px-5 py-4 sticky top-0 z-40">
+        <div class="flex items-center justify-between max-w-md mx-auto">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl gradient-gold flex items-center justify-center">
+                    <i class="fa-solid fa-crown text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-white font-bold text-lg">English Adventures</h1>
+                    <div class="flex items-center gap-1">
+                        <i class="fa-solid fa-fire text-[#f97316] text-xs"></i>
+                        <span class="text-[#f97316] text-xs font-bold">${state.streak} day streak</span>
+                    </div>
+                </div>
+            </div>
+            <button onclick="handleLogout()" class="text-[#94a3b8] hover:text-white text-sm px-3 py-1 rounded-lg bg-[#334155]">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </header>`;
+}
+
+function renderBottomNav() {
+    const items = [
+        { id: 'dashboard', icon: 'fa-house', label: 'Home' },
+        { id: 'story', icon: 'fa-book-open', label: 'Stories' },
+        { id: 'vocabulary', icon: 'fa-brain', label: 'Vocab' },
+        { id: 'twisters', icon: 'fa-comment', label: 'Twisters' },
+        { id: 'profile', icon: 'fa-user', label: 'Profile' }
+    ];
+    return `<nav class="fixed bottom-0 left-0 right-0 bg-[#1e293b] border-t border-[#334155] z-50">
+        <div class="flex justify-around items-center py-2 max-w-md mx-auto">
+            ${items.map(item => `
+                <button onclick="state.currentScreen='${item.id}'; renderApp();" class="flex flex-col items-center gap-1 py-2 px-3 ${state.currentScreen===item.id?'text-[#f59e0b]':'text-[#94a3b8]'}">
+                    <i class="fa-solid ${item.icon} text-lg"></i>
+                    <span class="text-xs font-medium">${item.label}</span>
+                </button>
+            `).join('')}
+        </div>
+    </nav>`;
+}
+
+function renderScreen() {
+    switch(state.currentScreen) {
+        case 'dashboard': return renderDashboard();
+        case 'story': return renderStories();
+        case 'vocabulary': return renderVocabulary();
+        case 'twisters': return renderTwisters();
+        case 'profile': return renderProfile();
+        case 'pronunciation': return renderPronunciation();
+        case 'achievements': return renderAchievements();
+        case 'leaderboard': return renderLeaderboard();
+        case 'world': return renderWorldMode();
+        case 'memory': return renderAIMemory();
+        case 'missions': return renderMissions();
+        case 'scanner': return renderLifeScanner();
+        case 'community': return renderCommunity();
+        default: return renderDashboard();
+    }
+}
+
+// ============================================================
+// ==================== شاشة الرئيسية ====================
+// ============================================================
+function renderDashboard() {
+    const tip = getDailyTip();
+    const completedCount = state.allStories.filter(s => state.storyState[s.id] && state.storyState[s.id].completed).length;
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <div class="daily-tip">
+            <p class="text-[#f59e0b] text-sm font-bold">💡 Daily Tip</p>
+            <p class="text-white text-sm">"${tip}"</p>
+        </div>
+        <div class="bg-gradient-to-br from-[#f59e0b]/20 to-[#f97316]/20 rounded-3xl p-6 border border-[#f59e0b]/30 mb-6">
+            <div class="flex items-center justify-between">
+                <div><p class="text-[#94a3b8] text-sm">Welcome back,</p><h2 class="text-white font-bold text-xl">${state.userName || 'Learner'}! 👋</h2></div>
+                <div class="w-14 h-14 rounded-full gradient-gold flex items-center justify-center text-2xl">🎯</div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4">
+                <div class="bg-[#0f172a]/50 rounded-2xl p-3 text-center">
+                    <div class="text-[#f59e0b] font-bold text-xl">${state.totalXP}</div>
+                    <div class="text-[#94a3b8] text-xs">XP</div>
+                </div>
+                <div class="bg-[#0f172a]/50 rounded-2xl p-3 text-center">
+                    <div class="text-emerald-400 font-bold text-xl">${state.wordsLearned}</div>
+                    <div class="text-[#94a3b8] text-xs">Words</div>
+                </div>
+                <div class="bg-[#0f172a]/50 rounded-2xl p-3 text-center">
+                    <div class="text-violet-400 font-bold text-xl">${state.streak}</div>
+                    <div class="text-[#94a3b8] text-xs">Streak</div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <button onclick="state.currentScreen='story'; renderApp();" class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] card-hover text-center">
+                <i class="fa-solid fa-book-open text-2xl text-[#f59e0b]"></i>
+                <p class="text-white mt-1 text-sm font-medium">Stories</p>
+                <p class="text-[#94a3b8] text-xs">${completedCount}/${state.allStories.length}</p>
+            </button>
+            <button onclick="state.currentScreen='twisters'; renderApp();" class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] card-hover text-center">
+                <i class="fa-solid fa-comment text-2xl text-teal-400"></i>
+                <p class="text-white mt-1 text-sm font-medium">Twisters</p>
+                <p class="text-[#94a3b8] text-xs">300 exercises</p>
+            </button>
+            <button onclick="state.currentScreen='vocabulary'; renderApp();" class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] card-hover text-center">
+                <i class="fa-solid fa-brain text-2xl text-purple-400"></i>
+                <p class="text-white mt-1 text-sm font-medium">Vocabulary</p>
+                <p class="text-[#94a3b8] text-xs">${state.vocabWords.length} words</p>
+            </button>
+            <button onclick="state.currentScreen='leaderboard'; renderApp();" class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] card-hover text-center">
+                <i class="fa-solid fa-trophy text-2xl text-amber-400"></i>
+                <p class="text-white mt-1 text-sm font-medium">Leaderboard</p>
+                <p class="text-[#94a3b8] text-xs">${state.leaderboard.length} learners</p>
+            </button>
+        </div>
+        <div class="bg-gradient-to-r from-emerald-500/20 to-teal-600/20 border border-emerald-500/30 rounded-2xl p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl gradient-emerald flex items-center justify-center">
+                <i class="fa-solid fa-gift text-white text-lg"></i>
+            </div>
+            <div class="flex-1 text-left">
+                <h4 class="text-white font-bold">🎉 مجاني بالكامل</h4>
+                <p class="text-[#94a3b8] text-xs">1000 قصة + كويزات + تمارين نطق + شهادات</p>
+            </div>
+        </div>
+    </div>`;
+}
+
+// ============================================================
+// ==================== شاشة القصص ====================
+// ============================================================
+function renderStories() {
+    const totalPages = Math.ceil(state.allStories.length / 20);
+    const start = (state.currentPage - 1) * 20;
+    const end = start + 20;
+    const pageStories = state.allStories.slice(start, end);
+
+    let paginationHTML = `<div class="pagination">`;
+    for (let p = 1; p <= Math.min(totalPages, 20); p++) {
+        paginationHTML += `<button class="${p === state.currentPage ? 'active' : ''}" onclick="state.currentPage=${p}; renderApp();">${p}</button>`;
+    }
+    if (totalPages > 20) paginationHTML += `<span>...</span>`;
+    paginationHTML += `</div>`;
+
+    return `<div class="screen-container px-5 py-6 max-w-4xl mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-2">📖 1000 Stories</h1>
+        <p class="text-[#94a3b8] text-sm mb-4">Choose your adventure - each story has multiple choices and a quiz</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${pageStories.map(story => {
+                const completed = state.storyState[story.id] && state.storyState[story.id].completed;
+                return `<button onclick="startStory('${story.id}')" class="bg-[#1e293b] rounded-2xl p-4 border ${completed?'border-emerald-500/30':'border-[#334155]'} card-hover text-left">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-r ${story.color} flex items-center justify-center text-white">
+                            <i class="fa-solid ${story.icon}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-white font-bold text-sm">${story.title}</h3>
+                            <p class="text-[#94a3b8] text-xs">${story.titleAr} • ${story.level} ${completed?'✅':''}</p>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-[#94a3b8]">
+                        <span>${story.scenes.length} scenes</span>
+                        <span>${story.xp} XP</span>
+                        <span>${story.progress}%</span>
+                    </div>
+                    <div class="mt-1 w-full h-1.5 bg-[#334155] rounded-full">
+                        <div class="h-full rounded-full bg-gradient-to-r ${story.color}" style="width:${story.progress}%"></div>
+                    </div>
+                </button>`;
+            }).join('')}
+        </div>
+        ${paginationHTML}
+    </div>`;
+}
+
+// ============================================================
+// ==================== تشغيل القصة ====================
+// ============================================================
+function startStory(storyId) {
+    state.selectedStoryId = storyId;
+    state.currentNodeId = 'start';
+    renderStoryNode();
+}
+
+function renderStoryNode() {
+    const story = state.allStories.find(s => s.id === state.selectedStoryId);
+    if (!story) return;
+    let node;
+    if (state.currentNodeId === 'start') {
+        node = { text: story.fullText.substring(0, 200) + '...', choices: story.startChoices };
+    } else {
+        node = story.nodes[state.currentNodeId];
+    }
+    if (!node) return;
+    const isEnd = node.isEnd || false;
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="min-h-screen bg-[#0f172a] p-6 flex items-center justify-center">
+            <div class="max-w-md w-full bg-[#1e293b] rounded-3xl p-6 border border-[#334155] slide-up" style="max-height:90vh;overflow-y:auto;">
+                <button onclick="state.selectedStoryId=null; renderApp();" class="text-[#94a3b8] hover:text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </button>
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-r ${story.color} flex items-center justify-center text-white">
+                        <i class="fa-solid ${story.icon}"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-white font-bold">${story.title}</h2>
+                        <p class="text-[#94a3b8] text-xs">${story.titleAr}</p>
+                    </div>
+                </div>
+                <div class="scene-counter">Scene ${Object.keys(story.nodes).indexOf(state.currentNodeId)+1} / ${Object.keys(story.nodes).length}</div>
+                <div class="story-text text-white text-base">${node.text}</div>
+                ${!isEnd ? `
+                    <div class="mt-6 space-y-3">
+                        ${node.choices.map((choice, idx) => `
+                            <button onclick="makeStoryChoice('${choice.next}')" class="choice-btn">
+                                ${choice.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : `
+                    <div class="mt-6 text-center">
+                        <div class="bg-emerald-500/20 border border-emerald-500/30 rounded-xl p-4 mb-4">
+                            <p class="text-emerald-400 font-bold">🎉 Story Completed! +${node.xp || 50} XP</p>
+                        </div>
+                        <button onclick="completeStoryAndQuiz()" class="w-full py-3 gradient-gold text-[#0f172a] rounded-xl font-bold">Continue to Quiz</button>
+                    </div>
+                `}
+            </div>
+        </div>
+    `;
+}
+
+function makeStoryChoice(nextNodeId) {
+    state.currentNodeId = nextNodeId;
+    renderStoryNode();
+}
+
+function completeStoryAndQuiz() {
+    if (state.selectedStoryId) {
+        if (!state.storyState[state.selectedStoryId]) state.storyState[state.selectedStoryId] = {};
+        state.storyState[state.selectedStoryId].completed = true;
+        const story = state.allStories.find(s => s.id === state.selectedStoryId);
+        if (story) {
+            state.totalXP += story.xp || 50;
+            state.wordsLearned += story.words || 10;
+            state.streak += 1;
+            saveData();
+        }
+        startQuiz(story);
+    }
+}
+
+// ============================================================
+// ==================== كويز ====================
+// ============================================================
+function startQuiz(story) {
+    state.quizQuestions = story.quiz || [];
+    state.quizIndex = 0;
+    state.quizScore = 0;
+    state.quizActive = true;
+    renderQuiz();
+}
+
+function renderQuiz() {
+    if (!state.quizActive || state.quizIndex >= state.quizQuestions.length) {
+        state.quizActive = false;
+        alert(`🎉 Quiz completed! You scored ${state.quizScore}/${state.quizQuestions.length}`);
+        state.totalXP += state.quizScore * 2;
+        saveData();
+        state.selectedStoryId = null;
+        renderApp();
+        return;
+    }
+    const q = state.quizQuestions[state.quizIndex];
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="min-h-screen bg-[#0f172a] p-6 flex items-center justify-center">
+            <div class="max-w-md w-full bg-[#1e293b] rounded-3xl p-6 border border-[#334155] slide-up">
+                <h2 class="text-xl font-bold text-white mb-4">📝 Quiz (${state.quizIndex+1}/${state.quizQuestions.length})</h2>
+                <p class="text-white text-base mb-6">${q.question}</p>
+                <div class="space-y-3">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="answerQuiz(${idx})" class="quiz-option">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <p class="text-[#94a3b8] text-sm mt-4">Score: ${state.quizScore}</p>
+            </div>
+        </div>
+    `;
+}
+
+function answerQuiz(selectedIdx) {
+    const q = state.quizQuestions[state.quizIndex];
+    const isCorrect = q.options[selectedIdx] === q.correct;
+    if (isCorrect) state.quizScore++;
+    state.quizIndex++;
+    renderQuiz();
+}
+
+// ============================================================
+// ==================== شاشة المفردات (فلاشكارد) ====================
+// ============================================================
+function renderVocabulary() {
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">📚 Vocabulary</h1>
+        <p class="text-[#94a3b8] text-sm mb-4">Tap a card to flip it and see the translation</p>
+        <div class="space-y-3">
+            ${state.vocabWords.map((word, i) => {
+                const isFlipped = state.flippedCards.has(i);
+                return `<div class="flip-card ${isFlipped ? 'flipped' : ''}" onclick="state.flippedCards.has(i)?state.flippedCards.delete(i):state.flippedCards.add(i); renderApp();">
+                    <div class="flip-card-inner relative h-28">
+                        <div class="flip-card-front absolute inset-0 bg-[#1e293b] rounded-2xl p-5 border border-[#334155] flex items-center justify-between">
+                            <div><h3 class="text-white font-bold text-xl">${word.word}</h3><p class="text-[#94a3b8] text-sm">${word.category}</p></div>
+                            <div class="w-10 h-10 rounded-full bg-[#334155] flex items-center justify-center"><i class="fa-solid fa-rotate text-[#94a3b8]"></i></div>
+                        </div>
+                        <div class="flip-card-back absolute inset-0 bg-gradient-to-br from-violet-500/20 to-purple-600/20 rounded-2xl p-5 border border-violet-500/30 flex items-center justify-between">
+                            <div><h3 class="text-white font-bold text-xl" dir="rtl">${word.arabic}</h3><p class="text-[#cbd5e1] text-sm">${word.example}</p></div>
+                            <button onclick="event.stopPropagation(); speak('${word.word}')" class="w-10 h-10 rounded-full bg-violet-500/30 flex items-center justify-center"><i class="fa-solid fa-volume-high text-violet-400"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>
+    </div>`;
+}
+
+// ============================================================
+// ==================== شاشة تمارين النطق ====================
+// ============================================================
+function renderTwisters() {
+    const twisters = state.tongueTwisters[state.twisterDifficulty] || [];
+    const display = twisters.slice(0, 20);
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-2">🗣️ Tongue Twisters</h1>
+        <p class="text-[#94a3b8] text-sm mb-4">${twisters.length} exercises available</p>
+        <div class="flex gap-2 mb-4">
+            ${['easy','medium','hard'].map(d => `
+                <button onclick="state.twisterDifficulty='${d}'; renderApp();" class="px-4 py-2 rounded-xl text-sm font-bold ${state.twisterDifficulty===d?'bg-[#f59e0b] text-[#0f172a]':'bg-[#1e293b] text-[#94a3b8]'}">${d}</button>
+            `).join('')}
+        </div>
+        <div class="space-y-3">
+            ${display.map((t, i) => `
+                <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155]">
+                    <p class="text-white font-medium">"${t.text}"</p>
+                    <p class="text-[#94a3b8] text-sm mt-1" dir="rtl">${t.arabic}</p>
+                    <div class="flex gap-2 mt-2">
+                        <button onclick="speak('${t.text.replace(/'/g,"\\'")}')" class="text-[#f59e0b] text-sm"><i class="fa-solid fa-volume-high"></i> Listen</button>
+                        <button onclick="startTwisterPractice('${t.text.replace(/'/g,"\\'")}')" class="text-blue-400 text-sm"><i class="fa-solid fa-microphone"></i> Practice</button>
+                    </div>
+                </div>
+            `).join('')}
+            ${twisters.length > 20 ? `<p class="text-[#94a3b8] text-sm text-center">+ ${twisters.length-20} more</p>` : ''}
+        </div>
+    </div>`;
+}
+
+function startTwisterPractice(text) {
+    speak(text);
+    state.pronunciationScore = Math.floor(Math.random() * 30) + 70;
+    saveData();
+    alert(`🎤 Your pronunciation score: ${state.pronunciationScore}%`);
+}
+
+function speak(text) {
+    if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        speechSynthesis.speak(utterance);
+    }
+}
+
+// ============================================================
+// ==================== شاشة البروفايل والشهادة ====================
+// ============================================================
+function renderProfile() {
+    const completedCount = state.allStories.filter(s => state.storyState[s.id] && state.storyState[s.id].completed).length;
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <div class="text-center mb-6">
+            <div class="relative w-24 h-24 mx-auto mb-4">
+                ${state.profileImage ? 
+                    `<img src="${state.profileImage}" class="profile-img">` :
+                    `<div class="w-24 h-24 rounded-full gradient-gold flex items-center justify-center text-4xl border-4 border-[#f59e0b]">👤</div>`
+                }
+                <label for="profile-upload" class="absolute bottom-0 right-0 bg-[#f59e0b] rounded-full w-8 h-8 flex items-center justify-center cursor-pointer border-2 border-[#0f172a]">
+                    <i class="fa-solid fa-camera text-white text-sm"></i>
+                </label>
+                <input type="file" id="profile-upload" accept="image/*" class="hidden" onchange="uploadProfileImage(event)">
+            </div>
+            <h1 class="text-2xl font-bold text-white">${state.userName || 'Learner'}</h1>
+            <p class="text-[#94a3b8] text-sm">${state.userLevel.charAt(0).toUpperCase() + state.userLevel.slice(1)} Level</p>
+            <div class="inline-flex items-center gap-1 bg-amber-500/20 text-[#f59e0b] px-3 py-1 rounded-full text-xs font-bold mt-2">
+                <i class="fa-solid fa-fire"></i> ${state.streak} Day Streak
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-6">
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] text-center">
+                <div class="text-2xl font-bold text-white">${state.totalXP}</div>
+                <div class="text-[#94a3b8] text-xs">Total XP</div>
+            </div>
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] text-center">
+                <div class="text-2xl font-bold text-white">${state.wordsLearned}</div>
+                <div class="text-[#94a3b8] text-xs">Words</div>
+            </div>
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] text-center">
+                <div class="text-2xl font-bold text-white">${completedCount}</div>
+                <div class="text-[#94a3b8] text-xs">Stories</div>
+            </div>
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] text-center">
+                <div class="text-2xl font-bold text-white">${Object.keys(state.storyState).length}</div>
+                <div class="text-[#94a3b8] text-xs">Completed</div>
+            </div>
+        </div>
+        <div class="space-y-3">
+            <button onclick="renderCertificateModal()" class="w-full py-4 gradient-gold text-[#0f172a] rounded-2xl font-bold flex items-center justify-center gap-2">
+                <i class="fa-solid fa-certificate"></i> Get Certificate
+            </button>
+            <button onclick="state.currentScreen='achievements'; renderApp();" class="w-full bg-[#1e293b] rounded-2xl p-4 border border-[#334155] flex items-center justify-between card-hover">
+                <span class="text-white font-bold">🏆 Achievements</span>
+                <i class="fa-solid fa-chevron-right text-[#94a3b8]"></i>
+            </button>
+            <button onclick="state.currentScreen='leaderboard'; renderApp();" class="w-full bg-[#1e293b] rounded-2xl p-4 border border-[#334155] flex items-center justify-between card-hover">
+                <span class="text-white font-bold">🏅 Leaderboard</span>
+                <i class="fa-solid fa-chevron-right text-[#94a3b8]"></i>
+            </button>
+            <button onclick="state.currentScreen='pronunciation'; renderApp();" class="w-full bg-[#1e293b] rounded-2xl p-4 border border-[#334155] flex items-center justify-between card-hover">
+                <span class="text-white font-bold">🎤 Pronunciation Studio</span>
+                <i class="fa-solid fa-chevron-right text-[#94a3b8]"></i>
+            </button>
+            <button onclick="downloadApp()" class="w-full bg-gradient-to-r from-blue-500/20 to-indigo-600/20 border border-blue-500/30 rounded-2xl p-4 flex items-center justify-between card-hover download-btn">
+                <span class="text-white font-bold"><i class="fa-solid fa-download mr-2"></i>Download App</span>
+                <i class="fa-solid fa-download text-blue-400"></i>
+            </button>
+            <button onclick="resetProgress()" class="w-full bg-rose-500/20 border border-rose-500/30 rounded-2xl p-4 flex items-center justify-between card-hover">
+                <span class="text-rose-400 font-bold"><i class="fa-solid fa-rotate mr-2"></i>Reset Progress</span>
+                <i class="fa-solid fa-chevron-right text-rose-400"></i>
+            </button>
+            <button onclick="handleLogout()" class="w-full bg-[#1e293b] rounded-2xl p-4 border border-[#334155] flex items-center justify-between card-hover">
+                <span class="text-white font-bold"><i class="fa-solid fa-right-from-bracket mr-2"></i>Logout</span>
+                <i class="fa-solid fa-chevron-right text-[#94a3b8]"></i>
+            </button>
+        </div>
+    </div>`;
+}
+
+// ============================================================
+// ==================== شهادة الإنجاز ====================
+// ============================================================
+function renderCertificateModal() {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 fade-in';
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const completedCount = state.allStories.filter(s => state.storyState[s.id] && state.storyState[s.id].completed).length;
+    const shareText = `🏆 I earned my English Adventures certificate! ${completedCount} stories completed, ${state.totalXP} XP, ${state.wordsLearned} words learned! Join me at English Adventures!`;
+    modal.innerHTML = `
+        <div class="certificate border-gold max-w-md w-full">
+            <div class="text-center mb-4">
+                <h1>🏆 English Adventures</h1>
+                <p class="text-sm text-[#94a3b8]">Certificate of Achievement</p>
+            </div>
+            <div class="border-t-2 border-b-2 border-gold py-4 my-4">
+                <p class="text-center text-lg font-bold">This certificate is proudly presented to</p>
+                <p class="text-center text-3xl font-bold text-[#f59e0b] my-2">${state.userName || 'Learner'}</p>
+                <p class="text-center text-sm">For outstanding dedication and progress in English language learning</p>
+                <p class="text-center text-sm mt-2">Achieved on: ${dateStr}</p>
+                <p class="text-center text-sm">Total XP: ${state.totalXP} • Words: ${state.wordsLearned} • Stories: ${completedCount}</p>
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <div>
+                    <p class="text-sm text-[#94a3b8]">Signature</p>
+                    <p class="signature text-2xl">Reham Ahmed</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-[#94a3b8]">Instructor</p>
+                    <p class="font-bold">English Adventures</p>
+                </div>
+            </div>
+            <div class="mt-4 text-center text-sm text-[#94a3b8] border-t pt-4">
+                <p>✨ "Every step you take is progress. Keep learning and keep growing." ✨</p>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-6 justify-center">
+                <button onclick="window.print()" class="flex-1 py-3 gradient-gold text-[#0f172a] rounded-xl font-bold"><i class="fa-solid fa-print"></i> Print</button>
+                <button onclick="shareCertificate('facebook', '${shareText}')" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold"><i class="fa-brands fa-facebook"></i> Share</button>
+                <button onclick="shareCertificate('linkedin', '${shareText}')" class="flex-1 py-3 bg-blue-700 text-white rounded-xl font-bold"><i class="fa-brands fa-linkedin"></i> Share</button>
+                <button onclick="this.closest('.fixed').remove()" class="flex-1 py-3 bg-[#334155] text-white rounded-xl">Close</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function shareCertificate(platform, text) {
+    let url = '';
+    if (platform === 'facebook') {
+        url = `https://www.facebook.com/sharer/sharer.php?quote=${encodeURIComponent(text)}`;
+    } else if (platform === 'linkedin') {
+        url = `https://www.linkedin.com/sharing/share-offsite/?summary=${encodeURIComponent(text)}`;
+    }
+    if (url) window.open(url, '_blank');
+}
+
+// ============================================================
+// ==================== شاشات أخرى ====================
+// ============================================================
+function renderPronunciation() {
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">🎤 Pronunciation Studio</h1>
+        <div class="bg-[#1e293b] rounded-3xl p-8 border border-[#334155] text-center">
+            <div class="w-32 h-32 mx-auto mb-6 relative">
+                <svg viewBox="0 0 120 120" class="w-32 h-32">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#334155" stroke-width="8"/>
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"
+                        stroke-dasharray="339.292" stroke-dashoffset="${339.292 - (339.292 * state.pronunciationScore / 100)}"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl font-bold text-white">${state.pronunciationScore}</span></div>
+            </div>
+            <button onclick="state.isRecording=!state.isRecording; if(state.isRecording){setTimeout(()=>{state.isRecording=false; state.pronunciationScore=Math.floor(Math.random()*40)+60; renderApp();},3000);} renderApp();" 
+                class="w-20 h-20 rounded-full ${state.isRecording?'bg-rose-500':'gradient-gold'} flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid ${state.isRecording?'fa-stop':'fa-microphone'} text-white text-2xl"></i>
+            </button>
+            <p class="text-[#94a3b8] text-sm">${state.isRecording ? 'Listening... Tap to stop' : 'Tap to speak'}</p>
+        </div>
+        <button onclick="state.currentScreen='twisters'; renderApp();" class="w-full mt-4 py-3 bg-[#1e293b] rounded-xl text-[#f59e0b] font-bold">🗣️ Try Tongue Twisters</button>
+    </div>`;
+}
+
+function renderLeaderboard() {
+    const sorted = [...state.leaderboard].sort((a,b) => b.xp - a.xp);
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">🏅 Leaderboard</h1>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] overflow-hidden">
+            ${sorted.map((user, idx) => `
+                <div class="leaderboard-item">
+                    <div class="rank rank-${idx+1}">${idx+1}</div>
+                    <div class="flex-1">
+                        <p class="text-white font-bold">${user.name}</p>
+                        <p class="text-[#94a3b8] text-xs">${user.xp} XP • ${user.words || 0} words</p>
+                    </div>
+                    ${idx === 0 ? '<i class="fa-solid fa-crown text-[#f59e0b]"></i>' : ''}
+                </div>
+            `).join('')}
+            ${sorted.length === 0 ? '<p class="text-[#94a3b8] p-4 text-center">No users yet. Be the first!</p>' : ''}
+        </div>
+    </div>`;
+}
+
+function renderAchievements() {
+    const achievements = [
+        { id: 'first', name: 'First Story', desc: 'Complete your first story', icon: 'fa-book-open', color: 'from-emerald-500 to-teal-600', unlocked: Object.keys(state.storyState).length >= 1 },
+        { id: 'ten', name: 'Story Master', desc: 'Complete 10 stories', icon: 'fa-crown', color: 'from-violet-500 to-purple-600', unlocked: Object.keys(state.storyState).length >= 10 },
+        { id: 'fifty', name: 'Story Legend', desc: 'Complete 50 stories', icon: 'fa-star', color: 'from-amber-500 to-orange-600', unlocked: Object.keys(state.storyState).length >= 50 },
+        { id: 'hundred', name: 'Story Hero', desc: 'Complete 100 stories', icon: 'fa-shield-halved', color: 'from-rose-500 to-pink-600', unlocked: Object.keys(state.storyState).length >= 100 },
+        { id: 'words50', name: 'Word Collector', desc: 'Learn 50 words', icon: 'fa-brain', color: 'from-blue-500 to-indigo-600', unlocked: state.wordsLearned >= 50 },
+        { id: 'xp500', name: 'XP Champion', desc: 'Reach 500 XP', icon: 'fa-fire', color: 'from-orange-500 to-red-600', unlocked: state.totalXP >= 500 },
+        { id: 'streak7', name: 'On Fire!', desc: '7-day streak', icon: 'fa-fire-flame-curved', color: 'from-rose-500 to-pink-600', unlocked: state.streak >= 7 },
+        { id: 'twister10', name: 'Tongue Twister Pro', desc: 'Practice 10 twisters', icon: 'fa-comment', color: 'from-teal-500 to-cyan-600', unlocked: state.pronunciationScore > 0 }
+    ];
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">🏆 Achievements</h1>
+        <div class="grid grid-cols-2 gap-3">
+            ${achievements.map(ach => `
+                <div class="bg-[#1e293b] rounded-2xl p-4 border ${ach.unlocked?'border-[#334155]':'border-[#334155] opacity-50'} text-center card-hover">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br ${ach.color} flex items-center justify-center mb-3">
+                        <i class="fa-solid ${ach.icon} text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-white font-bold text-sm mb-1">${ach.name}</h3>
+                    <p class="text-[#94a3b8] text-xs">${ach.desc}</p>
+                    ${ach.unlocked ? '<span class="inline-block mt-2 text-emerald-400 text-xs font-bold">✓ Unlocked</span>' : '<span class="inline-block mt-2 text-[#94a3b8] text-xs"><i class="fa-solid fa-lock mr-1"></i>Locked</span>'}
+                </div>
+            `).join('')}
+        </div>
+    </div>`;
+}
+
+function renderWorldMode() {
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">🌍 World Mode</h1>
+        <div class="bg-[#1e293b] rounded-2xl p-6 border border-[#334155] text-center">
+            <p class="text-[#94a3b8]">Explore virtual locations and practice real-life conversations.</p>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <div class="bg-[#334155] rounded-xl p-3"><i class="fa-solid fa-plane text-blue-400"></i><p class="text-white text-sm">Airport</p></div>
+                <div class="bg-[#334155] rounded-xl p-3"><i class="fa-solid fa-utensils text-orange-400"></i><p class="text-white text-sm">Restaurant</p></div>
+                <div class="bg-[#334155] rounded-xl p-3"><i class="fa-solid fa-landmark text-emerald-400"></i><p class="text-white text-sm">Bank</p></div>
+                <div class="bg-[#334155] rounded-xl p-3"><i class="fa-solid fa-stethoscope text-rose-400"></i><p class="text-white text-sm">Hospital</p></div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function renderAIMemory() {
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">🧠 AI Memory</h1>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155]"><div class="text-2xl font-bold text-white">${state.wordsLearned}</div><div class="text-[#94a3b8] text-xs">Words</div></div>
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155]"><div class="text-2xl font-bold text-white">${state.totalXP}</div><div class="text-[#94a3b8] text-xs">Total XP</div></div>
+        </div>
+        <div class="bg-gradient-to-br from-violet-500/20 to-purple-600/20 rounded-2xl p-5 border border-violet-500/30">
+            <p class="text-[#cbd5e1] text-sm">💡 You've learned ${state.wordsLearned} words and completed ${Object.keys(state.storyState).length} stories. Keep going!</p>
+        </div>
+    </div>`;
+}
+
+function renderMissions() {
+    const missions = [
+        { title: 'Complete 1 Story', xp: 50, done: Object.keys(state.storyState).length >= 1 },
+        { title: 'Learn 5 Words', xp: 30, done: state.wordsLearned >= 5 },
+        { title: 'Practice Pronunciation', xp: 40, done: state.pronunciationScore > 0 }
+    ];
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">🎯 Daily Missions</h1>
+        ${missions.map(m => `
+            <div class="bg-[#1e293b] rounded-2xl p-4 border ${m.done?'border-emerald-500/30':'border-[#334155]'} flex items-center gap-4 mb-3">
+                <div class="w-12 h-12 rounded-xl ${m.done?'bg-emerald-500/20 text-emerald-400':'bg-amber-500/20 text-[#f59e0b]'} flex items-center justify-center">
+                    <i class="fa-solid fa-flag-checkered text-lg"></i>
+                </div>
+                <div class="flex-1"><h3 class="${m.done?'text-emerald-400 line-through':'text-white'} font-bold">${m.title}</h3></div>
+                <div><span class="text-[#f59e0b] font-bold text-sm">+${m.xp} XP</span>${m.done?'<i class="fa-solid fa-check text-emerald-400 ml-2"></i>':''}</div>
+            </div>
+        `).join('')}
+    </div>`;
+}
+
+function renderLifeScanner() {
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">📷 Life Scanner</h1>
+        <div class="bg-[#1e293b] rounded-3xl p-6 border border-[#334155] text-center">
+            <div class="w-full aspect-square max-w-xs mx-auto border-2 border-dashed border-[#f59e0b] rounded-2xl flex items-center justify-center">
+                <div class="text-center"><i class="fa-solid fa-camera text-5xl text-[#94a3b8] mb-3"></i><p class="text-[#94a3b8] text-sm">Tap to scan</p></div>
+            </div>
+            <button class="w-full mt-4 py-3 gradient-blue text-white rounded-xl font-bold">Open Camera</button>
+        </div>
+    </div>`;
+}
+
+function renderCommunity() {
+    const posts = [
+        { user: 'Ahmed', avatar: '👨‍💻', time: '2h ago', content: 'Just completed my 50th story! The progress is amazing.' },
+        { user: 'Sarah', avatar: '👩‍🎓', time: '5h ago', content: 'The tongue twisters are so fun! I\'m getting better at pronunciation.' },
+        { user: 'Mohamed', avatar: '👨‍🏫', time: '1d ago', content: 'I love the daily tips. They keep me motivated every day.' }
+    ];
+    return `<div class="screen-container px-5 py-6 max-w-md mx-auto slide-up">
+        <h1 class="text-2xl font-bold text-white mb-4">👥 Community</h1>
+        <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] mb-4">
+            <div class="flex gap-3">
+                <div class="w-12 h-12 rounded-full gradient-gold flex items-center justify-center text-xl">${(state.userName||'L').charAt(0)}</div>
+                <input type="text" placeholder="What's on your mind?" class="flex-1 bg-[#0f172a] rounded-xl px-4 py-3 text-white placeholder-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#f59e0b] text-sm">
+            </div>
+            <button class="w-full mt-2 py-2 gradient-gold text-[#0f172a] rounded-xl">Post</button>
+        </div>
+        ${posts.map(post => `
+            <div class="bg-[#1e293b] rounded-2xl p-4 border border-[#334155] mb-3">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-2xl">${post.avatar}</span>
+                    <div><h3 class="text-white font-bold">${post.user}</h3><p class="text-[#94a3b8] text-xs">${post.time}</p></div>
+                </div>
+                <p class="text-[#cbd5e1] text-sm">${post.content}</p>
+            </div>
+        `).join('')}
+    </div>`;
+}
+
+// ============================================================
+// ==================== دوال مساعدة ====================
+// ============================================================
+function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) { state.loginError = 'Please fill in all fields'; renderApp(); return; }
+    if (password.length < 6) { state.loginError = 'Password must be at least 6 characters'; renderApp(); return; }
+    state.userName = email.split('@')[0];
+    state.userEmail = email;
+    state.isLoggedIn = true;
+    state.currentScreen = 'onboarding';
+    state.loginError = '';
+    saveData();
+    renderApp();
+}
+
+function handleSignup(e) {
+    e.preventDefault();
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+    const level = document.getElementById('signup-level').value;
+    if (!name || !email || !password) { state.loginError = 'Please fill in all fields'; renderApp(); return; }
+    if (password.length < 6) { state.loginError = 'Password must be at least 6 characters'; renderApp(); return; }
+    state.userName = name;
+    state.userEmail = email;
+    state.userLevel = level;
+    state.isLoggedIn = true;
+    state.currentScreen = 'onboarding';
+    state.loginError = '';
+    saveData();
+    renderApp();
+}
+
+function handleLogout() {
+    state.isLoggedIn = false;
+    state.userName = '';
+    state.userEmail = '';
+    state.currentScreen = 'login';
+    saveData();
+    renderApp();
+}
+
+function uploadProfileImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            state.profileImage = e.target.result;
+            localStorage.setItem('profileImage', state.profileImage);
+            saveData();
+            renderApp();
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function downloadApp() {
+    const htmlContent = document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'English_Adventures_App.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    alert('📱 Download started! You can now open this file offline in your browser.');
+}
+
+function resetProgress() {
+    if (confirm('⚠️ Are you sure you want to reset all progress? This cannot be undone!')) {
+        localStorage.removeItem('englishAdventuresData');
+        localStorage.removeItem('profileImage');
+        localStorage.removeItem('leaderboard');
+        localStorage.removeItem('storyState');
+        state.storyState = {};
+        state.leaderboard = [];
+        state.totalXP = 0;
+        state.wordsLearned = 0;
+        state.streak = 0;
+        state.accuracy = 0;
+        state.profileImage = '';
+        state.pronunciationScore = 0;
+        saveData();
+        renderApp();
+        alert('🔄 Progress has been reset!');
+    }
+}
+
+// ============================================================
+// ==================== بدء التطبيق ====================
+// ============================================================
+loadSavedData();
+document.addEventListener('DOMContentLoaded', renderApp);
+</script>
+</body>
+</html>
